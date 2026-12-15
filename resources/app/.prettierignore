@@ -1,0 +1,7 @@
+node_modules/
+files/lib/
+files/assets/
+package-lock.json
+heat_control-linux-x64/
+heat_control-win32-x64/
+LICENSES.chromium.html
