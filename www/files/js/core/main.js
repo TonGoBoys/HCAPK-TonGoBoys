@@ -82,3 +82,43 @@ if (document.readyState === "loading") {
 } else {
   onReady();
 }
+
+// ---- Android back button ----
+// Called by the native app on every back press. Steps out of the current screen
+// instead of closing the app. Returns true if a screen was closed, false if the
+// main menu is already showing (the native side then sends the app to the background).
+window.hcHandleBack = function () {
+  function visible(id) {
+    var el = document.getElementById(id);
+    return !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+  }
+  function click(id) {
+    var el = document.getElementById(id);
+    if (el) el.click();
+    return true;
+  }
+  // Innermost first.
+  var steps = [
+    ["cmTransCancelBtn", "cmTransCancelBtn"],
+    ["cmViewScriptEditor", "cmBtnCancelScript"],
+    ["cmViewEditor", "cmBtnCancel"],
+    ["cpViewEditor", "cpBtnCancel"],
+    ["mmViewEditor", "mmBtnCancel"],
+    ["cmViewList", "cmBtnBack"],
+    ["cpViewList", "cpBtnBack"],
+    ["mmViewList", "mmBtnBack"],
+    ["bigImageViewer", "buttonBigImageExit"],
+    ["imageBrowser", "buttonExitGrid"],
+    ["gamewrapper", "buttonSlideshowBackToMenu"],
+    ["listsWrapper", "buttonExitListEditor"],
+    ["advancedOptionsWrapper", "buttonExitAdvancedOptions"],
+  ];
+  try {
+    for (var i = 0; i < steps.length; i++) {
+      if (visible(steps[i][0])) return click(steps[i][1]);
+    }
+  } catch (e) {
+    console.error("Back handler failed", e);
+  }
+  return false;
+};

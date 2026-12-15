@@ -31,7 +31,7 @@ Object.assign(charPackHTML, {
   </div>
   <div class="mm-action-bar">
     <input type="button" id="cpBtnImport" value="Import Pack (.zip)">
-    <input type="file" id="cpFileInput" accept=".zip" style="display:none">
+    <input type="file" id="cpFileInput" style="display:none">
     <input type="button" id="cpBtnNew" value="New Pack">
   </div>
   <div class="mm-list-container">

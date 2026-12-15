@@ -336,3 +336,66 @@
   z-index: 5;
   position: absolute;
 }
+
+/* ---- Small-screen / Android fixes ---- */
+
+/* List tables: size columns to their content and scroll sideways instead of squashing. */
+.mm-list-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mm-list-container .mm-table {
+  table-layout: auto;
+  width: 100%;
+  min-width: max-content;
+}
+
+.mm-list-container .mm-table th {
+  white-space: nowrap;
+  padding: 8px 14px 8px 8px;
+}
+
+.mm-list-container .mm-table td {
+  padding: 6px 14px 6px 8px;
+}
+
+.mm-list-container .mm-table td.mm-cell-actions,
+.mm-list-container .mm-table .mm-cell-actions {
+  white-space: nowrap;
+}
+
+/* Header rows and tab bars wrap/scroll rather than running off-screen. */
+.mm-header {
+  flex-wrap: wrap;
+}
+
+.mm-header-actions {
+  flex-wrap: wrap;
+}
+
+.mm-action-bar {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+}
+
+.mm-action-bar input[type="button"] {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.mm-tab-bar {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.mm-tab {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+#cpInputPackName {
+  width: auto !important;
+  flex: 1 1 140px;
+  min-width: 0;
+}

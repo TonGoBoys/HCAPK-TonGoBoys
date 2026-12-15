@@ -13,7 +13,7 @@ Object.assign(chainHTML, {
   </div>
   <div class="mm-action-bar">
     <input type="button" id="cmBtnImport" value="Import Chain">
-    <input type="file" id="cmFileInput" accept=".json" style="display:none">
+    <input type="file" id="cmFileInput" style="display:none">
     <input type="button" id="cmBtnNewEndurance" value="New Endurance Chain">
     <input type="button" id="cmBtnNewEdge" value="New Edge Chain">
   </div>

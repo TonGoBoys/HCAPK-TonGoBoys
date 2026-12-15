@@ -125,3 +125,24 @@
 .cp-search-fields.cp-search-fields--visible {
   display: block;
 }
+
+/* Small-screen fixes for the pack editor form */
+.cp-editor-body {
+  overflow-x: auto;
+}
+
+.cp-form-group {
+  flex-wrap: wrap;
+}
+
+.cp-form-label {
+  width: auto;
+  min-width: 140px;
+  flex: 0 0 auto;
+}
+
+.cp-form-input {
+  min-width: 0;
+  width: 100%;
+  flex: 1 1 200px;
+}

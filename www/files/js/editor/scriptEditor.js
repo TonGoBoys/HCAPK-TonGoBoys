@@ -357,7 +357,7 @@ var scriptHTML = {
   </div>
   <div class="mm-action-bar">
     <input type="button" id="mmBtnImport" value="Import Script">
-    <input type="file" id="mmFileInput" accept=".hcm,.json" style="display:none">
+    <input type="file" id="mmFileInput" style="display:none">
     <input type="button" id="mmBtnNew" value="New Script">
   </div>
   <div class="mm-list-container">

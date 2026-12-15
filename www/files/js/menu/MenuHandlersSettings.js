@@ -70,6 +70,35 @@ var MenuHandlersSettings = {
       .getElementById("rangeInGameVideoVolume")
       .addEventListener("input", MenuHandlersSettings._onInGameVideoVolumeChange);
 
+    // Manual pause/play button for videos, shown only while the in-game volume slider is shown.
+    let btnVideoPause = document.getElementById("buttonVideoPause");
+    let sliderInGame = document.getElementById("rangeInGameVideoVolume");
+    let videoEl = document.getElementById("videoDisplayed");
+    let syncVideoPauseButton = () => {
+      let v = videoEl;
+      btnVideoPause.style.display = sliderInGame.style.display === "none" ? "none" : "";
+      btnVideoPause.value = v && v.paused ? "Play video" : "Pause video";
+    };
+    new MutationObserver(syncVideoPauseButton).observe(sliderInGame, { attributes: true, attributeFilter: ["style"] });
+    btnVideoPause.addEventListener("click", () => {
+      let v = videoEl;
+      if (!v) return;
+      if (v.paused) {
+        ImageManager.videoManuallyPaused = false;
+        v.play();
+      } else {
+        ImageManager.videoManuallyPaused = true;
+        v.pause();
+      }
+      syncVideoPauseButton();
+    });
+    videoEl.addEventListener("pause", syncVideoPauseButton);
+    videoEl.addEventListener("play", syncVideoPauseButton);
+    // A newly loaded video always starts playing.
+    videoEl.addEventListener("loadstart", () => {
+      ImageManager.videoManuallyPaused = false;
+    });
+
     document
       .getElementById("backgroundColorGo")
       .addEventListener("change", MenuHandlersSettings._onBackgroundColorChange);

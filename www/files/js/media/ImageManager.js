@@ -448,7 +448,8 @@ var ImageManager = {
     if (!ImageManager.videoPausedForStop) return;
     ImageManager.videoContainer.style.removeProperty("display");
     document.getElementById("rangeInGameVideoVolume").style.removeProperty("display");
-    ImageManager.videoContainer.play();
+    // Stay paused if the user paused the video by hand.
+    if (!ImageManager.videoManuallyPaused) ImageManager.videoContainer.play();
     ImageManager.videoPausedForStop = false;
   },
 
