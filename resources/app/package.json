@@ -1,0 +1,23 @@
+{
+  "name": "heat_control",
+  "version": "",
+  "description": "Heat Control game",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-packager . --platform=win32,linux --arch=x64 --electron-version=26.2.2 --overwrite --ignore=\"node_modules|releases|.gitignore|Heat Control.sh\" --icon=./files/assets/img/logo.ico & copy \"./Heat Control.sh\" \"./heat_control-linux-x64/Heat Control.sh\"",
+    "lint": "eslint files/",
+    "format": "prettier --write ."
+  },
+  "author": "Strawberries",
+  "license": "WTFPL",
+  "private": true,
+  "devDependencies": {
+    "electron": "^26.2.2",
+    "electron-packager": "^17.1.2",
+    "eslint": "^10.3.0",
+    "fs": "^0.0.1-security",
+    "globals": "^17.6.0",
+    "prettier": "^3.8.3"
+  }
+}
