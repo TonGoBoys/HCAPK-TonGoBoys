@@ -1,0 +1,338 @@
+/* Shared editor menu primitives — used by script editor, chain editor, and character pack manager. */
+
+.editor-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #101010;
+  color: #dddddd;
+  display: none;
+  flex-direction: column;
+  z-index: 2;
+}
+
+.editor-view {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0 24px 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.mm-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #2a2a3a;
+  flex-shrink: 0;
+}
+
+.mm-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+  flex: 1;
+  color: #cccccc;
+}
+
+.mm-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.mm-action-bar {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  flex-shrink: 0;
+}
+
+/* List view */
+
+.mm-list-container {
+  flex: 1;
+  overflow-y: auto;
+  border: 1px solid #2a2a3a;
+  border-radius: 4px;
+}
+
+.mm-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.mm-table thead tr {
+  position: sticky;
+  top: 0;
+  background: #161622;
+  z-index: 1;
+}
+
+.mm-table th {
+  padding: 8px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #9999bb;
+  border-bottom: 1px solid #2a2a3a;
+  text-align: left;
+}
+
+.mm-table td {
+  padding: 6px;
+  border-bottom: 1px solid #1a1a28;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.mm-script-row:hover {
+  background: #181828;
+}
+
+.mm-script-row--active {
+  background: #1a1a32;
+  border-left: 3px solid #8844cc;
+}
+
+.mm-cell-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.mm-status-badge {
+  display: inline-block;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.mm-status--active {
+  background: #1a3a20;
+  color: #44cc66;
+}
+
+.mm-status--inactive {
+  background: #222;
+  color: #555;
+}
+
+.mm-empty-state {
+  padding: 40px;
+  text-align: center;
+  color: #555;
+  font-size: 15px;
+}
+
+/* Tab bar */
+
+.mm-tab-bar {
+  display: flex;
+  border-bottom: 1px solid #2a2a3a;
+  flex-shrink: 0;
+  margin-top: 8px;
+}
+
+.mm-tab {
+  padding: 8px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: #888;
+  cursor: pointer;
+  font-size: 14px;
+  transition:
+    color 0.1s,
+    border-color 0.1s;
+  margin-bottom: -1px;
+}
+
+.mm-tab:hover {
+  color: #cccccc;
+}
+
+.mm-tab--active {
+  color: #cccccc;
+  border-bottom-color: #8844cc;
+}
+
+.mm-tab-badge {
+  display: inline-block;
+  background: #2a2a3a;
+  color: #aaa;
+  border-radius: 10px;
+  padding: 1px 6px;
+  font-size: 11px;
+  margin-left: 6px;
+}
+
+/* Editor body */
+
+.mm-editor-body {
+  flex: 1;
+  overflow-y: auto;
+  border: 1px solid #2a2a3a;
+  border-radius: 0 4px 4px 4px;
+}
+
+.mm-col-msg {
+  width: 28%;
+}
+.mm-col-num {
+  width: 10%;
+  text-align: right;
+}
+.mm-col-weight {
+  width: 9%;
+  text-align: right;
+}
+.mm-col-mood {
+  width: 14%;
+}
+.mm-col-del {
+  width: 6%;
+  text-align: center;
+}
+.cm-col-transition {
+  width: 14%;
+  color: #888;
+  text-align: center;
+}
+.mm-weight-pct {
+  font-size: 11px;
+  color: #88aacc;
+  white-space: nowrap;
+  display: block;
+  text-align: right;
+}
+
+.mm-msg-table td {
+  padding: 3px 4px;
+  vertical-align: top;
+  border-bottom: 1px solid #3a3a52;
+}
+
+.mm-input {
+  width: 100%;
+  background: #1a1a28;
+  color: #dddddd;
+  border: 1px solid #333348;
+  border-radius: 3px;
+  padding: 3px 6px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.mm-input:focus {
+  outline: none;
+  border-color: #6644aa;
+}
+
+.mm-input-num {
+  text-align: right;
+}
+
+.mm-col-help {
+  margin-left: 5px;
+  padding: 1px 4px;
+  font-size: 11px;
+}
+
+.mm-mood-checkboxes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 0;
+}
+
+.mm-mood-cb-label {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: #cccccc;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mm-mood-cb-label input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  cursor: pointer;
+}
+
+.mm-cb-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #aaa;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mm-cb-label input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
+.mm-editor-footer {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  flex-shrink: 0;
+}
+
+.mm-validation-msg {
+  color: #cc4444;
+  font-size: 13px;
+  flex: 1;
+  align-self: center;
+}
+
+.mm-msg-table th[data-sort] {
+  cursor: pointer;
+  user-select: none;
+}
+
+.mm-msg-table th[data-sort]:hover {
+  color: #cccccc;
+}
+
+.mm-sort-ind {
+  display: inline-block;
+  margin-left: 4px;
+  width: 0;
+  height: 0;
+  vertical-align: middle;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid #444;
+  opacity: 0.4;
+}
+
+.mm-sort-ind.mm-sort-asc {
+  border-top: none;
+  border-bottom: 5px solid #cccccc;
+  opacity: 1;
+}
+
+.mm-sort-ind.mm-sort-desc {
+  border-top: 5px solid #cccccc;
+  border-bottom: none;
+  opacity: 1;
+}
+
+#divNotificationContainer {
+  z-index: 5;
+  position: absolute;
+}

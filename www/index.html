@@ -1,0 +1,1063 @@
+<!doctype html>
+<html>
+  <head>
+    <meta http-equiv="content-type" content="text/html; charset=windows-1252" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' 'unsafe-inline' data: *; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' 'unsafe-inline' data: *; img-src 'self' 'unsafe-inline' data: content: http: https:"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1" />
+
+    <title>Heat Control - Edging game</title>
+    <meta name="description" content="Heat Control by Howling-Strawberries" />
+
+    <link href="files/styles/styles.css" rel="stylesheet" />
+    <link href="files/styles/styles_m.css" rel="stylesheet" />
+
+    <!-- === External libraries (no dependencies) === -->
+    <script type="text/javascript" src="files/lib/buttplug.min.js"></script>
+
+    <!-- Cordova bridge — optional, only present on mobile builds -->
+    <script type="text/javascript" src="cordova.js"></script>
+
+    <!-- === Core constants — must load first === -->
+    <script type="text/javascript" src="files/js/core/AppConstants.js"></script>
+    <!-- DOM.js: central element-ID registry; no dependencies -->
+    <script type="text/javascript" src="files/js/core/DOM.js"></script>
+    <!-- StorageVersion: localStorage schema migration helper; no dependencies -->
+    <script type="text/javascript" src="files/js/core/StorageVersion.js"></script>
+
+    <!-- === Standalone UI primitives (no inter-module deps) === -->
+    <script type="text/javascript" src="files/js/ui/HoldableButton.js"></script>
+    <script type="text/javascript" src="files/js/ui/NotifMessage.js"></script>
+    <script type="text/javascript" src="files/js/ui/Popup.js"></script>
+    <!-- ImportExportHelper: shared file-import/export scaffolding; depends on Popup + NotifMessage -->
+    <script type="text/javascript" src="files/js/ui/ImportExportHelper.js"></script>
+    <script type="text/javascript" src="files/js/ui/RangeControl.js"></script>
+    <script type="text/javascript" src="files/js/ui/RNGHat.js"></script>
+    <script type="text/javascript" src="files/js/ui/RNGList.js"></script>
+    <script type="text/javascript" src="files/js/ui/SwipeDetection.js"></script>
+    <script type="text/javascript" src="files/js/ui/TimeTracker.js"></script>
+
+    <!-- === State and device layer === -->
+    <!-- AppState declares the global `State` object -->
+    <script type="text/javascript" src="files/js/core/AppState.js"></script>
+    <!-- ButtplugConnection depends on buttplug.min.js; FlashManager depends on ButtplugConnection -->
+    <script type="text/javascript" src="files/js/device/ButtplugConnection.js"></script>
+    <script type="text/javascript" src="files/js/ui/FlashManager.js"></script>
+    <script type="text/javascript" src="files/js/ui/Visuals.js"></script>
+    <script type="text/javascript" src="files/js/ui/ProgressBarManager.js"></script>
+
+    <!-- === Media and picture sources === -->
+    <script type="text/javascript" src="files/js/media/PictureLoaderHydrus.js"></script>
+    <script type="text/javascript" src="files/js/media/PictureSourceManager.js"></script>
+    <script type="text/javascript" src="files/js/media/CharacterManager.js"></script>
+    <script type="text/javascript" src="files/js/media/LocalFolderManager.js"></script>
+    <script type="text/javascript" src="files/js/media/ImageManager.js"></script>
+
+    <!-- === List and browser management === -->
+    <script type="text/javascript" src="files/js/media/ListManager.js"></script>
+    <!-- ImageBrowser depends on ListManager; defines updateIndividualPicValues() global -->
+    <script type="text/javascript" src="files/js/media/ImageBrowser.js"></script>
+
+    <!-- === Game modes (depend on State, Visuals, ProgressBarManager, ImageManager, etc.) === -->
+    <script type="text/javascript" src="files/js/game/GameModeNormal.js"></script>
+    <script type="text/javascript" src="files/js/game/GameModeAdvanced.js"></script>
+    <script type="text/javascript" src="files/js/game/GameModeSlideshow.js"></script>
+
+    <!-- === Top-level orchestrators === -->
+    <script type="text/javascript" src="files/js/game/GameController.js"></script>
+    <script type="text/javascript" src="files/js/menu/Settings.js"></script>
+
+    <!-- === Menu event handlers — depend on everything above === -->
+    <!-- Sub-modules must load before MenuEventHandlers (coordinator calls their setup()) -->
+    <script type="text/javascript" src="files/js/menu/MenuHandlersButtplug.js"></script>
+    <script type="text/javascript" src="files/js/menu/ExposedSettings.js"></script>
+    <script type="text/javascript" src="files/js/menu/MenuHandlersSettings.js"></script>
+    <script type="text/javascript" src="files/js/menu/MenuHandlersGame.js"></script>
+    <script type="text/javascript" src="files/js/menu/MenuHandlersBrowser.js"></script>
+    <script type="text/javascript" src="files/js/menu/MenuEventHandlers.js"></script>
+
+    <!-- === Script/chain editor system === -->
+    <!-- Loaded after game files; chainManager referenced by MenuEventHandlers click handler,
+	     which only fires on user interaction — safely available before first click.
+	     editorCommon.js / defaultScripts.js / scriptEditor.js form the script editor.
+	     The chain editor is split across multiple files loaded in order:
+	       chainEditor/defaultChains.js the DEFAULT_FAST_SLOW_CHAIN constant
+	       chainEditor/chainData.js   declares chainManager + an empty chainHTML shell
+	       chainEditor/chainDiagram.js grafts renderChainDiagram onto chainHTML
+	       chainEditor/common.js      state block + cross-cutting helpers
+	       chainEditor/views.js       editor shell + view nav + chain list
+	       chainEditor/chainScriptEditor.js script-row + open/save/cancel + validation
+	       chainEditor/chainScriptSettings.js random + single script settings panels
+	       chainEditor/sequenceSettings.js sequence script settings + step rows
+	       chainEditor/messageTabs.js message-tab editing
+	       chainEditor/transitions.js transition modal + override panel
+	       chainEditor/chainEdgeScript.js edge chain settings + edge script editor
+	       chainEditor/init.js        listeners + window load bootstrap -->
+    <link rel="stylesheet" href="files/styles/editor/_shared.css" />
+    <link rel="stylesheet" href="files/styles/editor/scriptEditor.css" />
+    <link rel="stylesheet" href="files/styles/editor/characterPacks.css" />
+    <link rel="stylesheet" href="files/styles/editor/chainDiagram.css" />
+    <link rel="stylesheet" href="files/styles/editor/chainEditor.css" />
+    <script src="files/js/editor/editorCommon.js"></script>
+    <script src="files/js/editor/defaultScripts.js"></script>
+    <script src="files/js/editor/scriptEditor.js"></script>
+    <script type="text/javascript" src="files/lib/jszip.min.js"></script>
+    <script src="files/js/editor/characterPacks/defaults.js"></script>
+    <script src="files/js/editor/characterPacks/manager.js"></script>
+    <script src="files/js/editor/characterPacks/listView.js"></script>
+    <script src="files/js/editor/characterPacks/editorView.js"></script>
+    <script src="files/js/editor/characterPacks/init.js"></script>
+    <script src="files/js/editor/chainEditor/defaultChains.js"></script>
+    <script src="files/js/editor/chainEditor/chainData.js"></script>
+    <script src="files/js/editor/chainEditor/chainDiagram.js"></script>
+    <script src="files/js/editor/chainEditor/common.js"></script>
+    <script src="files/js/editor/chainEditor/views.js"></script>
+    <script src="files/js/editor/chainEditor/chainScriptEditor.js"></script>
+    <script src="files/js/editor/chainEditor/chainScriptSettings.js"></script>
+    <script src="files/js/editor/chainEditor/sequenceSettings.js"></script>
+    <script src="files/js/editor/chainEditor/messageTabs.js"></script>
+    <script src="files/js/editor/chainEditor/transitions.js"></script>
+    <script src="files/js/editor/chainEditor/chainEdgeScript.js"></script>
+    <script src="files/js/editor/chainEditor/init.js"></script>
+
+    <!-- === Entry point — registers DOMContentLoaded, must be last === -->
+    <script type="text/javascript" src="files/js/core/main.js"></script>
+  </head>
+  <body>
+    <div id="divLoading">
+      <div>Loading, please wait...</div>
+      <div>This game requires JavaScript to run. Please make sure JavaScript is activated on this page.</div>
+    </div>
+
+    <div id="divHiddenPictureLoader">
+      <img id="imgEasterEggLucario" src="" />
+    </div>
+
+    <div id="mainwrapper" style="display: none">
+      <div id="choose">
+        <h2><img id="imgLogo" src="files/assets/img/logo.png" /> Heat Control</h2>
+        <div id="divVersion">(v?)</div>
+        <div id="divIntroContainer">
+          <div id="divIntroImage">
+            <img id="imgIntro" />
+            <div id="divGenderButtons">
+              <input type="image" class="iconGender" id="buttonSetCharMale" src="files/assets/img/iconMale.png" />
+              <input type="image" class="iconGender" id="buttonSetCharFemale" src="files/assets/img/iconFemale.png" />
+            </div>
+          </div>
+          <div id="divIntroInstructions">
+            <p>
+              Hi, welcome to Heat Control! I'm <span id="spanCharName">--CharName--</span>, and I hope we'll have lots
+              of fun together!
+            </p>
+            <p>Check out the rules here: <input type="button" id="buttonShowRules" value="Show" /></p>
+            <ul id="rulesText">
+              <li>Instructions will tell you to fap and stop, until you are told you can cum. Or not!</li>
+              <li>When the CUM bar appears, be ready, you could be instructed to cum next!</li>
+              <li>Do not cum before you are instructed to do so.</li>
+              <li>If you get too close, slow down or stop until you are told to go again!</li>
+              <li>
+                When you are told you can cum, if you do not cum by the time the cum bar reaches the end, you can't cum
+                anymore.
+              </li>
+              <li>Spice things up by using a toy, or playing with a partner!</li>
+            </ul>
+            <p>
+              Click here to see shortcuts and swipe motions:
+              <input type="button" id="buttonShowShortcuts" value="Show shortcuts" />
+            </p>
+            <p style="vertical-align: middle">
+              Good luck! Main page at
+              <a
+                style="vertical-align: middle"
+                href="https://www.furaffinity.net/user/howling-strawberries/"
+                target="_blank"
+                >Strawberries on FA</a
+              >!<br />
+              Join the Heat Control community's
+              <a href="https://discord.gg/pwxcEJwqWc" target="_blank">Discord Server!</a><br />
+              <input type="button" id="buttonShowCredits" value="Credits" />
+            </p>
+            <p id="creditsSection">
+              Inspired by <a href="https://www.edgemeplease.com/" target="_blank">www.edgemeplease.com</a>, taking the
+              main idea and improving upon it!<br />
+              A big thank you to beta testers who suggested improvements!<br />
+              Huge thanks to <a href="https://nevernewer905.itch.io/" target="_blank">nevernewer905</a> for contributing
+              to the code!
+            </p>
+          </div>
+        </div>
+
+        <div class="form-horizontal">
+          <div id="basicOptionsWrapper">
+            <div class="form-group">
+              <label class="col-sm-4 control-label">Game mode</label>
+              <div class="col-sm-8">
+                <span class="radioSpan">
+                  <input id="rbGameModeNormal" type="radio" name="rbGameMode" />
+                  <label for="rbGameModeNormal">Normal</label>
+                </span>
+                <span class="radioSpan">
+                  <input id="rbGameModeAdvanced" type="radio" name="rbGameMode" />
+                  <label for="rbGameModeAdvanced">Advanced</label>
+                </span>
+                <span class="radioSpan">
+                  <input id="rbGameModeSlideshow" type="radio" name="rbGameMode" />
+                  <label for="rbGameModeSlideshow">Slideshow</label>
+                </span>
+                <input type="button" id="buttonGameModeHelp" class="helpButton" value="?" />
+              </div>
+            </div>
+
+            <!-- === NORMAL MODE === -->
+            <div class="form-group gameModeNormal">
+              <label class="col-sm-4 control-label">Preset</label>
+              <div class="col-sm-8">
+                <select id="selectEdgePreset">
+                  <option value="">-- Presets --</option>
+                  <option value="gentle">Gentle (up to 1h)</option>
+                  <option value="average">Average (up to 2h)</option>
+                  <option value="evil">Evil (up to 4h)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group gameModeNormal">
+              <label class="col-sm-4 control-label">Duration</label>
+              <div class="col-sm-8">
+                <div id="divEdgeDuration"></div>
+                <span class="sliderControls">
+                  <input type="button" id="buttonEdgeDurationMinus" class="buttonIncrement" value="-" />
+                  <input
+                    type="range"
+                    id="rangeEdgeDuration"
+                    name="rangeEdgeDuration"
+                    min="5"
+                    max="240"
+                    step="5"
+                    value="30"
+                  />
+                  <input type="button" id="buttonEdgeDurationPlus" class="buttonIncrement" value="+" />
+                </span>
+                <input type="button" id="buttonDurationHelp" class="helpButton" value="?" />
+              </div>
+            </div>
+
+            <div class="form-group gameModeNormal">
+              <label class="col-sm-4 control-label">Chance to cum</label>
+              <div class="col-sm-8">
+                <div id="divCumPercent">50%</div>
+                <span class="sliderControls">
+                  <input type="button" id="buttonCumPercentMinus" class="buttonIncrement" value="-" />
+                  <input type="range" name="cumPercent" id="cumPercent" min="0" max="100" step="1" value="50" />
+                  <input type="button" id="buttonCumPercentPlus" class="buttonIncrement" value="+" />
+                </span>
+                <input type="button" id="buttonCumHelp" class="helpButton" value="?" />
+              </div>
+            </div>
+
+            <div class="form-group gameModeNormal">
+              <label class="col-sm-4 control-label">Time Variance</label>
+              <div class="col-sm-8">
+                <div id="divTimeVariance">None</div>
+                <span class="sliderControls">
+                  <input type="button" id="buttonTimeVarianceMinus" class="buttonIncrement" value="-" />
+                  <input type="range" id="rangeTimeVariance" min="0" max="15" step="1" value="0" />
+                  <input type="button" id="buttonTimeVariancePlus" class="buttonIncrement" value="+" />
+                </span>
+                <input type="button" id="buttonTimeVarianceHelp" class="helpButton" value="?" />
+              </div>
+            </div>
+
+            <!-- === SLIDESHOW MODE === -->
+            <div class="form-group gameModeSlideshow">
+              <label class="col-sm-4 control-label">Slideshow pictures speed</label>
+              <div class="col-sm-8">
+                <input id="nbSlideshowMinSpeed" type="number" value="20" min="5" max="999" />
+                to <input id="nbSlideshowMaxSpeed" type="number" value="40" min="5" max="999" /> seconds
+              </div>
+            </div>
+
+            <!-- === ADVANCED MODE === -->
+            <div class="form-group gameModeAdvanced">
+              <label class="col-sm-4 control-label">Chains</label>
+              <div class="col-sm-8">
+                <input type="button" id="buttonOpenChains" value="Open Chains" />
+              </div>
+            </div>
+            <div id="chainMenuAnchor" class="gameModeAdvanced"></div>
+
+            <div class="form-group gameModeAdvanced">
+              <label class="col-sm-4 control-label">Max Duration</label>
+              <div class="col-sm-8">
+                <div id="divAdvMaxDuration">Max: Uncapped</div>
+                <label><input type="checkbox" id="cbAdvMaxDurationUncapped" checked /> Uncapped</label>
+                <span class="sliderControls" id="spanAdvMaxDurationSlider" style="display: none">
+                  <input type="button" id="buttonAdvMaxDurationMinus" class="buttonIncrement" value="-" />
+                  <input type="range" id="rangeAdvMaxDuration" min="5" max="240" step="5" value="30" />
+                  <input type="button" id="buttonAdvMaxDurationPlus" class="buttonIncrement" value="+" />
+                </span>
+                <input type="button" id="buttonAdvMaxDurationHelp" class="helpButton" value="?" />
+              </div>
+            </div>
+
+            <div class="form-group gameModeAdvanced">
+              <label class="col-sm-4 control-label">Player Settings</label>
+              <div class="col-sm-8">
+                <input type="button" id="buttonAdvExposed" value="Adjust exposed settings..." />
+                <input type="button" id="buttonAdvExposedHelp" class="helpButton" value="?" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="col-sm-4 control-label">Pictures to use</label>
+              <div class="col-sm-8">
+                <span class="radioSpan">
+                  <input id="rbPicUseLocal" type="radio" name="rbPicUse" />
+                  <label id="labelRbPicUseLocal" for="rbPicUseLocal">Local</label>
+                </span>
+                <span class="radioSpan">
+                  <input id="rbPicUseFavorites" type="radio" name="rbPicUse" />
+                  <label for="rbPicUseFavorites">E621 favorites</label>
+                </span>
+                <span class="radioSpan">
+                  <input id="rbPicUseSearch" type="radio" name="rbPicUse" />
+                  <label for="rbPicUseSearch">E621 search</label>
+                </span>
+                <span class="radioSpan">
+                  <input id="rbPicUseSearchHydrus" type="radio" name="rbPicUse" />
+                  <label for="rbPicUseSearchHydrus">Hydrus search</label>
+                </span>
+                <span class="radioSpan">
+                  <input id="rbPicUseList" type="radio" name="rbPicUse" />
+                  <label for="rbPicUseList">Custom List</label>
+                </span>
+              </div>
+            </div>
+
+            <div class="form-group picUseFavorites">
+              <label class="col-sm-4 control-label">Username</label>
+              <div class="col-sm-8">
+                <input id="textfieldUsername" type="text" name="textfieldUsername" />
+              </div>
+            </div>
+
+            <div class="form-group picUseSearch">
+              <label class="col-sm-4 control-label">Search query</label>
+              <div class="col-sm-8">
+                <input id="textfieldSearchQuery" type="text" name="textfieldSearchQuery" />
+              </div>
+            </div>
+
+            <div class="form-group picUseSearch">
+              <label class="col-sm-4 control-label">Tags blacklist</label>
+              <div class="col-sm-8">
+                <input id="textfieldTagsBlacklist" type="text" name="textfieldTagsBlacklist" />
+              </div>
+            </div>
+
+            <div class="form-group picUseSearchHydrus">
+              <label class="col-sm-4 control-label">Search query</label>
+              <div class="col-sm-8">
+                <input id="textfieldHydrusSearchQuery" type="text" name="textfieldHydrusSearchQuery" />
+              </div>
+            </div>
+
+            <div class="form-group picUseSearchHydrus">
+              <label class="col-sm-4 control-label">Tags blacklist</label>
+              <div class="col-sm-8">
+                <input id="textfieldHydrusTagsBlacklist" type="text" name="textfieldHydrusTagsBlacklist" />
+              </div>
+            </div>
+
+            <div class="form-group picUseSearchHydrus">
+              <label class="col-sm-4 control-label">Hydrus API key</label>
+              <div class="col-sm-8">
+                <input id="textfieldHydrusApiKey" type="text" placeholder="64-char hex key" />
+              </div>
+            </div>
+
+            <div class="form-group picUseSearchHydrus">
+              <label class="col-sm-4 control-label">Hydrus port</label>
+              <div class="col-sm-8">
+                <input id="nbHydrusPort" type="number" value="45869" min="1" max="65535" />
+              </div>
+            </div>
+
+            <div class="form-group picUseSearchHydrus">
+              <label class="col-sm-4"></label>
+              <div class="col-sm-8">
+                <input id="buttonLoadHydrusSearch" type="button" value="Load Hydrus search" />
+              </div>
+            </div>
+
+            <div class="form-group picUseSearch">
+              <label class="col-sm-4 control-label">Score threshold</label>
+              <div class="col-sm-8">
+                <input id="nbSearchScore" type="number" value="20" min="0" max="999" />
+                <input type="button" id="buttonScoreThresholdHelp" class="helpButton" value="?" />
+              </div>
+            </div>
+
+            <div class="form-group picUseSearch">
+              <label class="col-sm-4 control-label">Order</label>
+              <div class="col-sm-8">
+                <input id="rbSearchOrderRandom" type="radio" name="rbSearchOrder" checked />
+                <label for="rbSearchOrderRandom">Random</label>
+                <input id="rbSearchOrderPopular" type="radio" name="rbSearchOrder" />
+                <label for="rbSearchOrderPopular">Popular</label>
+                <input id="rbSearchOrderRecent" type="radio" name="rbSearchOrder" />
+                <label for="rbSearchOrderRecent">Recent</label>
+                <input type="button" id="buttonSearchOrderHelp" class="helpButton" value="?" />
+              </div>
+            </div>
+
+            <div class="form-group picUseFavorites picUseSearch picUseSearchHydrus">
+              <label class="col-sm-4 control-label">Number of pictures</label>
+              <div class="col-sm-8">
+                <input id="nbMaxPicNum" type="number" name="nbMaxPicNum" value="100" min="0" max="6400" /> (Max 6400)
+                <input type="button" id="buttonMaxPicNumHelp" class="helpButton" value="?" />
+              </div>
+            </div>
+
+            <div class="form-group picUseFavorites">
+              <label class="col-sm-4"></label>
+              <div class="col-sm-8">
+                <input id="buttonLoadFavorites" type="button" value="Load favorites" />
+              </div>
+            </div>
+
+            <div class="form-group picUseSearch">
+              <label class="col-sm-4"></label>
+              <div class="col-sm-8">
+                <input id="buttonLoadSearch" type="button" value="Load search" />
+              </div>
+            </div>
+
+            <div class="form-group picUseList">
+              <label class="col-sm-4 control-label">Select list</label>
+              <div class="col-sm-8">
+                <select name="picUseListSelector" id="picUseListSelector"></select>
+                <input id="buttonLoadList" type="button" value="Add list" />
+                <label id="labelInputList">Total Unique Pics: 0</label>
+              </div>
+              <div id="divSelectedLists"></div>
+            </div>
+
+            <div class="form-group picUseFavorites picUseSearch picUseSearchHydrus">
+              <label class="col-sm-4"></label>
+              <div class="col-sm-8">
+                <span id="spanImageCount">Pictures found: 0</span>
+                <input type="button" id="buttonDisplayImages" class="disabled" value="Display results" disabled />
+              </div>
+            </div>
+
+            <div class="form-group picUseLocal">
+              <label class="col-sm-4 control-label">Select content:</label>
+              <div class="col-sm-8">
+                <input id="inputFiles" type="button" value="Select folder..." /><label id="labelInputFiles"
+                  >Pics: 0</label
+                >
+                <input id="buttonOwnPicHelp" type="button" class="helpButton" value="?" />
+              </div>
+              <label class="col-sm-4 control-label"></label>
+              <div id="subfolderSelection" class="col-sm-8">
+                <input id="cbIncludeSubfolders" type="checkbox" name="cbIncludeSubfolders" />
+                <label for="cbIncludeSubfolders">Include subfolders</label>
+              </div>
+              <div id="divSelectedFolders"></div>
+            </div>
+
+            <div class="form-group gameModeNormal gameModeAdvanced">
+              <label class="col-sm-4 control-label">Cum picture</label>
+              <div class="col-sm-8">
+                <input id="textfieldCumPic" type="text" name="textfieldCumPic" placeholder="Enter image URL" />
+                <input id="buttonLoadCumPic" type="button" value="Load" />
+                <input type="button" id="buttonCumPicHelp" class="helpButton" value="?" />
+              </div>
+            </div>
+
+            <div class="form-group gameModeNormal gameModeAdvanced">
+              <label class="col-sm-4 control-label"></label>
+              <div class="col-sm-8">
+                <img id="imgCumPic" loadSuccess="" />
+                <input id="buttonCancelCumPic" type="button" value="Cancel" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="col-sm-4"></div>
+              <div class="col-sm-8">
+                <input type="button" id="buttonEditLists" value="Edit Image Lists" />
+              </div>
+            </div>
+
+            <div class="form-group" style="display: none">
+              <div class="col-sm-4"></div>
+              <div class="col-sm-8">
+                <input type="button" id="buttonEditTrainer" value="Customize Trainer" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="col-sm-4"></div>
+              <div class="col-sm-8">
+                <input type="button" id="buttonShowAdvancedOptions" value="Advanced Options" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="col-sm-4"></div>
+              <div class="col-sm-8">
+                <input type="button" id="buttonStartGame" value="START" />
+              </div>
+            </div>
+          </div>
+
+          <div id="advancedOptionsWrapper">
+            <div class="form-horizontal">
+              <div class="form-group">
+                <label class="col-sm-4 control-label">Stroke speed indicator</label>
+                <div class="col-sm-8">
+                  <select name="strokeControl" id="optionStrokeControl">
+                    <option value="1" selected="selected">Circle</option>
+                    <option value="2">Background</option>
+                    <option value="">No</option>
+                  </select>
+                  <br />
+                  <input id="cbStrokeControlTick" type="checkbox" name="cbStrokeControlTick" />
+                  <label for="cbStrokeControlTick">Add tick sound (toggleable in game with "m")</label>
+                  <input type="button" id="buttonStrokeControlHelp" class="helpButton" value="?" />
+                  <br />
+                  <label>Tick volume: </label><span id="spanTickVolume">100%</span>
+                  <div>
+                    <span class="sliderControls">
+                      <input type="button" id="buttonTickVolumeMinus" class="buttonIncrement" value="-" />
+                      <input
+                        type="range"
+                        id="rangeTickVolume"
+                        name="rangeTickVolume"
+                        min="0"
+                        max="100"
+                        step="1"
+                        value="100"
+                      />
+                      <input type="button" id="buttonTickVolumePlus" class="buttonIncrement" value="+" />
+                    </span>
+                  </div>
+                  <br />
+                  <input id="cbCumNoTick" type="checkbox" name="cbCumNoTick" />
+                  <label for="cbCumNoTick">Disable stroke speed indicator on "Cum!!!" phases</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-4 control-label">Stop steps</label>
+                <div class="col-sm-8">
+                  <input id="cbStopSteps" type="checkbox" name="cbStopSteps" checked />
+                  <label for="cbStopSteps">Click to enable</label>
+                  <input type="button" id="buttonStopStepsHelp" class="helpButton" value="?" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-4 control-label">Timer</label>
+                <div class="col-sm-8">
+                  <input id="cbShowTimerMessages" type="checkbox" name="cbShowTimerMessages" checked />
+                  <label for="cbShowTimerMessages">Show messages with time spent</label>
+                  <input type="button" id="buttonShowTimerMessagesHelp" class="helpButton" value="?" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-4 control-label">Sexy "don't fap" steps</label>
+                <div class="col-sm-8">
+                  <input id="sexyNoFap" type="checkbox" name="sexyNoFap" />
+                  <label for="sexyNoFap"><i>The pictures don't stop... ever...</i></label>
+                  <input type="button" id="sexyNoFapHelp" class="helpButton" value="?" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-4 control-label">Pause videos during stop steps</label>
+                <div class="col-sm-8">
+                  <input id="cbPauseVideoOnStop" type="checkbox" name="cbPauseVideoOnStop" />
+                  <label for="cbPauseVideoOnStop">Click to enable</label>
+                  <input type="button" id="cbPauseVideoOnStopHelp" class="helpButton" value="?" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-4 control-label">Pictures change within steps</label>
+                <div class="col-sm-8">
+                  <input id="permaSlideshow" type="checkbox" name="permaSlideshow" />
+                  <label for="permaSlideshow">Click to enable</label>
+                  <input type="button" id="permaSlideshowHelp" class="helpButton" value="?" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-4 control-label">Picture change speed</label>
+                <div class="col-sm-8">
+                  <div>
+                    <label>Go steps: </label>
+                    <input id="nbPictureChangeSpeed" type="number" value="10" min="1" max="30" />
+                    <input type="button" id="buttonPictureChangeSpeedHelp" class="helpButton" value="?" />
+                  </div>
+                  <div>
+                    <label>Cum step: </label>
+                    <input id="nbPictureChangeSpeedCum" type="number" value="10" min="1" max="30" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Steps speed change -->
+              <div class="form-group">
+                <label class="col-sm-4 control-label">Steps speed</label>
+                <div class="col-sm-8">
+                  <div>
+                    <label>Go steps: </label>
+                    <span id="spanStepSpeedGo">x1</span>
+                    <input type="button" id="buttonStepSpeedHelp" class="helpButton" value="?" />
+                  </div>
+                  <div>
+                    <span class="sliderControls">
+                      <input type="button" id="buttonStepSpeedGoMinus" class="buttonIncrement" value="-" />
+                      <input
+                        type="range"
+                        id="rangeStepSpeedGo"
+                        name="rangeStepSpeedGo"
+                        min="0.25"
+                        max="3"
+                        step="0.25"
+                        value="1"
+                      />
+                      <input type="button" id="buttonStepSpeedGoPlus" class="buttonIncrement" value="+" />
+                    </span>
+                  </div>
+                  <div>
+                    <label>Stop steps: </label>
+                    <span id="spanStepSpeedStop">x1</span>
+                  </div>
+                  <div>
+                    <span class="sliderControls">
+                      <input type="button" id="buttonStepSpeedStopMinus" class="buttonIncrement" value="-" />
+                      <input
+                        type="range"
+                        id="rangeStepSpeedStop"
+                        name="rangeStepSpeedStop"
+                        min="0.25"
+                        max="3"
+                        step="0.25"
+                        value="1"
+                      />
+                      <input type="button" id="buttonStepSpeedStopPlus" class="buttonIncrement" value="+" />
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-4 control-label">Default video volume</label>
+                <div class="col-sm-8">
+                  <label>Volume: </label><span id="spanDefaultVideoVolume">100%</span>
+                  <div>
+                    <span class="sliderControls">
+                      <input type="button" id="buttonDefaultVideoVolumeMinus" class="buttonIncrement" value="-" />
+                      <input type="range" id="rangeDefaultVideoVolume" min="0" max="100" step="1" value="100" />
+                      <input type="button" id="buttonDefaultVideoVolumePlus" class="buttonIncrement" value="+" />
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-4 control-label">Size of pictures</label>
+                <div class="col-sm-8">
+                  <input id="cbFastQuality" type="checkbox" name="cbFastQuality" />
+                  <label for="cbFastQuality">Lower image quality</label>
+                  <input type="button" id="buttonPicSizeHelp" class="helpButton" value="?" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-4 control-label">Background color changer</label>
+                <div class="col-sm-8">
+                  <input type="color" id="backgroundColorGo" name="backgroundColorGo" value="#001100" />
+                  <label for="backgroundColor">Background Color Go</label>
+                  <input type="color" id="backgroundColorStop" name="backgroundColorStop" value="#330000" />
+                  <label for="backgroundColor">Background Color Stop</label>
+                </div>
+              </div>
+
+              <!-- Buttplug config UI -->
+              <div class="form-group">
+                <label class="col-sm-4 control-label">Buttplug.io Intiface</label>
+                <div class="col-sm-8">
+                  <div>
+                    <label>Server URL</label>
+                  </div>
+                  <div>
+                    <input type="textfield" id="textServerUrl" value="ws://localhost:12345" />
+                    <input type="button" id="buttonButtplugConnectHelp" class="helpButton" value="?" />
+                  </div>
+                  <div>
+                    <input type="button" id="buttonButtplugConnect" value="Connect" />
+                    <input type="button" id="buttonButtplugDisconnect" value="Disconnect" />
+                    <span id="spanButtplugConnectionStatus">Disconnected</span>
+                  </div>
+                  <br />
+                  <div>
+                    <label>Power calibration: </label>
+                    <input type="button" id="buttonButtplugVibratePowerHelp" class="helpButton" value="?" />
+                  </div>
+                  <div>
+                    <div><label> [Vibration] </label><span id="spanVibratePower">100%</span></div>
+                    <span class="sliderControls">
+                      <input type="button" id="buttonVibratePowerMinus" class="buttonIncrement" value="-" />
+                      <input
+                        type="range"
+                        id="rangeVibratePower"
+                        name="rangeVibratePower"
+                        min="0"
+                        max="100"
+                        step="1"
+                        value="100"
+                      />
+                      <input type="button" id="buttonVibratePowerPlus" class="buttonIncrement" value="+" />
+                    </span>
+                    <input type="button" id="buttonButtplugVibrate" value="Test vibration" />
+                  </div>
+                  <div>
+                    <div><label> [Oscillation] </label><span id="spanOscillatePower">100%</span></div>
+                    <span class="sliderControls">
+                      <input type="button" id="buttonOscillatePowerMinus" class="buttonIncrement" value="-" />
+                      <input
+                        type="range"
+                        id="rangeOscillatePower"
+                        name="rangeOscillatePower"
+                        min="0"
+                        max="100"
+                        step="1"
+                        value="100"
+                      />
+                      <input type="button" id="buttonOscillatePowerPlus" class="buttonIncrement" value="+" />
+                    </span>
+                    <input type="button" id="buttonButtplugOscillate" value="Test oscillation" />
+                  </div>
+                  <div>
+                    <div><label> [Rotation] </label><span id="spanRotatePower">100%</span></div>
+                    <span class="sliderControls">
+                      <input type="button" id="buttonRotatePowerMinus" class="buttonIncrement" value="-" />
+                      <input
+                        type="range"
+                        id="rangeRotatePower"
+                        name="rangeRotatePower"
+                        min="0"
+                        max="100"
+                        step="1"
+                        value="100"
+                      />
+                      <input type="button" id="buttonRotatePowerPlus" class="buttonIncrement" value="+" />
+                    </span>
+                    <input type="button" id="buttonButtplugRotate" value="Test rotation" />
+                  </div>
+                  <div>
+                    <div><label> [Min Movement Speed] </label><span id="spanMoveSpeedMin">1BPS</span></div>
+                    <div><label> [Max Movement Speed] </label><span id="spanMoveSpeedMax">5BPS</span></div>
+                    <span class="sliderControls">
+                      <input type="button" id="buttonMoveSpeedMinMinus" class="buttonIncrement" value="-" />
+                      <input
+                        type="range"
+                        id="rangeMoveSpeedMin"
+                        name="rangeMoveSpeedMin"
+                        min="0.5"
+                        max="6"
+                        step="0.25"
+                        value="1"
+                      />
+                      <input type="button" id="buttonMoveSpeedMinPlus" class="buttonIncrement" value="+" />
+                    </span>
+                    <span class="sliderControls">
+                      <input type="button" id="buttonMoveSpeedMaxMinus" class="buttonIncrement" value="-" />
+                      <input
+                        type="range"
+                        id="rangeMoveSpeedMax"
+                        name="rangeMoveSpeedMax"
+                        min="0.5"
+                        max="6"
+                        step="0.25"
+                        value="5"
+                      />
+                      <input type="button" id="buttonMoveSpeedMaxPlus" class="buttonIncrement" value="+" />
+                    </span>
+                    <div><label> [Length range] </label><span id="spanMoveLength">100%</span></div>
+                    <span class="sliderControls">
+                      <input type="button" id="buttonMoveLengthMinus" class="buttonIncrement" value="-" />
+                      <input
+                        type="range"
+                        id="rangeMoveLength"
+                        name="rangeMoveLength"
+                        min="0"
+                        max="100"
+                        step="1"
+                        value="100"
+                      />
+                      <input type="button" id="buttonMoveLengthPlus" class="buttonIncrement" value="+" />
+                    </span>
+                    <label> BPS:</label
+                    ><input id="nbMovePowerTestBps" type="number" value="2.5" min="1" max="5" step="0.1" />
+                    <input type="button" id="buttonButtplugMove" value="Test movement" />
+                  </div>
+                  <div>
+                    <label> [Constriction] </label>
+                    <input id="cbButtplugConstrict" type="checkbox" name="cbButtplugConstrict" checked />
+                    <label for="cbButtplugConstrict">Enabled</label>
+                    <input type="button" id="buttonButtplugConstrict" value="Test constriction" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-4 control-label">Cum step power</label>
+                <div class="col-sm-8">
+                  <input id="cbFinishStepMaxVibe" type="checkbox" name="cbFinishStepMaxVibe" />
+                  <label for="cbFinishStepMaxVibe">Full power</label>
+                  <input type="button" id="buttonHelpFinishStepMaxVibe" class="helpButton" value="?" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="col-sm-4"></div>
+                <div class="col-sm-8">
+                  <input type="button" id="buttonExitAdvancedOptions" value="Exit" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="listsWrapper">
+            <div class="form-horizontal">
+              <div class="form-group">
+                <div class="col-sm-4"></div>
+                <div class="col-sm-8">
+                  <input type="button" id="buttonEditBlacklist" value="Edit Blacklist" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="col-sm-4"></div>
+                <div class="col-sm-8">
+                  <div id="createNewListWrapper">
+                    <div id="listOfListsWrapper">
+                      <select name="listOfListsSelector" id="listOfListsSelector"></select>
+                      <input type="text" id="newListNameField" placeholder="Name your list" />
+                    </div>
+                    <input type="button" id="buttonEditSelectedList" value="Edit Selected List" />
+                    <input type="button" id="buttonDeleteSelectedList" value="Delete Selected List" />
+                  </div>
+                  <input type="button" id="buttonCreateNewList" value="Create New List" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-4 control-label">Share list: </label>
+                <div class="col-sm-8">
+                  <select name="exportListOfListsSelector" id="exportListOfListsSelector"></select>
+                  <input type="button" id="buttonExportSelectedList" value="Export List" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="col-sm-4 control-label">Import to: </label>
+                <div class="col-sm-8">
+                  <select name="importListOfListsSelector" id="importListOfListsSelector">
+                    <option value="New List">New list</option>
+                  </select>
+                  <input type="button" id="buttonImportNewList" value="Import List" />
+                  <input type="file" id="fileSelectorListImport" accept=".list" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="col-sm-4"></div>
+                <div class="col-sm-8">
+                  <input type="button" id="buttonExitListEditor" value="Exit" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="gamewrapper">
+        <div id="flashBg"></div>
+        <div id="divGameHeader" class="row header">
+          <input id="buttonSlideshowBackToMenu" type="button" value="x" />
+          <div id="divMessageContainer">
+            <div id="divImageHead">
+              <img id="imageHead" />
+            </div>
+            <div id="message"></div>
+            <div id="divRightMessage">
+              <div id="flash" class="off"></div>
+              <img id="flashImg" src="files/assets/img/stop.png" />
+            </div>
+          </div>
+          <div id="progress">
+            <div id="divJerkbar" class="jerkbar">
+              <div id="divJerkbarFill" class="bar"></div>
+              <div id="labelJerkbar" class="text">EDGE</div>
+            </div>
+            <div id="divCumbar" class="cumbar">
+              <div class="separator"></div>
+              <div id="divCumbarFill" class="bar"></div>
+              <div id="labelCumbar" class="text">CUM?</div>
+            </div>
+          </div>
+          <div id="divEdgeCount" style="display: none">Edges: <span id="spanEdgeCountNum">0</span></div>
+          <div id="divGameControls">
+            <div id="nextImageCircle" class="circular-progress">
+              <div class="circular-progress-circle">
+                <div id="quadrant1" class="segment" style="transform: rotate(270deg) skew(0deg)"></div>
+                <div id="quadrant2" class="segment" style="transform: rotate(180deg) skew(0deg)"></div>
+                <div id="quadrant3" class="segment" style="transform: rotate(90deg) skew(0deg)"></div>
+                <div id="quadrant4" class="segment" style="transform: rotate(0deg) skew(0deg)"></div>
+              </div>
+            </div>
+            <div style="width: fit-content; display: flex">
+              <input id="buttonSlideshowPause" type="button" value="| |" />
+              <input id="buttonSlideshowPrev" type="button" value="<-" />
+              <input id="buttonSlideshowNext" type="button" value="->" />
+              <input id="buttonSlideshowView" type="button" value="View in E621" />
+              <input id="buttonBlacklistPicture" class="picUseSearch" type="button" value="Blacklist [x]" />
+            </div>
+            <div id="gameListSelectorWrapper">
+              <input id="buttonImageAddToListGameText" type="button" value="Bookmark [b]" />
+              <input
+                type="range"
+                id="rangeInGameVideoVolume"
+                min="0"
+                max="100"
+                step="1"
+                value="100"
+                style="display: none; width: 80px; vertical-align: middle; margin-left: 8px"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="row content">
+          <div id="imageContainer">
+            <img id="imageDisplayed" />
+            <img id="imageDisplayed2" />
+            <img id="imgDisplayedCum" />
+            <video id="videoDisplayed" autoplay playsinline style="display: none"></video>
+          </div>
+        </div>
+      </div>
+
+      <div id="imageBrowser">
+        <div id="divImageBrowserGridControls">
+          <div style="width: fit-content">
+            <input id="buttonGridPrevPage" type="button" value="<-" />
+            <input id="buttonGridNextPage" type="button" value="->" />
+          </div>
+          <div id="divImageBrowserPageNumber">Page: 0</div>
+          <input id="buttonExitGrid" type="button" value="Exit" />
+        </div>
+
+        <div id="divImageBrowserGridWrapper"></div>
+      </div>
+
+      <div id="bigImageViewer">
+        <div id="divBigImageViewerControls">
+          <div style="width: fit-content">
+            <input id="buttonBigImagePrev" class="spacedButtons" type="button" value="<-" />
+            <input id="buttonBigImageNext" class="spacedButtons" type="button" value="->" />
+            <input id="buttonImageViewerViewE6" class="spacedButtons" type="button" value="View in E621" />
+          </div>
+
+          <div
+            id="bigImageViewerMiddleControlWrapper"
+            style="width: fit-content; min-width: 288.09px; display: flex; flex-wrap: wrap; justify-content: center"
+          >
+            <div id="browserListSelectorWrapper" style="display: flex; margin-top: 7px">
+              <input
+                id="buttonImageAddToListBrowserText"
+                class="spacedButtons"
+                type="button"
+                value="Add to list"
+                style="margin: 0px"
+              />
+              <div id="browserExtensionWrapper" style="display: flex">
+                <div
+                  id="browserListOfListsWrapper"
+                  style="
+                    display: flex;
+                    min-width: 183px;
+                    align-content: flex-start;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <select
+                    name="browserListOfListsSelector"
+                    id="browserListOfListsSelector"
+                    style="position: absolute; min-width: 185px; min-height: 31px"
+                  ></select>
+                  <input
+                    type="text"
+                    id="browserNewListNameField"
+                    placeholder="Name your list"
+                    style="margin-top: 0px; position: absolute; display: none"
+                  />
+                </div>
+                <input
+                  id="browserButtonImageAddToListNew"
+                  class="spacedButtons"
+                  type="button"
+                  value="New"
+                  style="margin: 0px"
+                />
+              </div>
+              <input
+                id="browserButtonExpandListSelectors"
+                class="spacedButtons"
+                type="button"
+                value="<"
+                style="margin: 0px"
+              />
+            </div>
+            <input id="buttonBigImageRemoveList" class="spacedButtons" type="button" value="Remove From List" />
+            <input id="buttonBigImageBlacklist" class="spacedButtons" type="button" value="Blacklist" />
+          </div>
+
+          <input id="buttonBigImageExit" class="spacedButtons" type="button" value="Back" />
+        </div>
+        <div id="divBigImageSrcWrapper">
+          <img alt="image" id="bigImageSrcHolder" />
+          <video id="bigVideoSrcHolder" controls playsinline style="display: none"></video>
+        </div>
+      </div>
+    </div>
+
+    <div id="divNotificationContainerWrapper">
+      <div id="divNotificationContainer"></div>
+    </div>
+
+    <div id="divExposedSettingsModal" class="modalPopup" style="display: none">
+      <div class="popup popupExposedSettings">
+        <div id="divExposedSettingsTitle">Adjust exposed settings</div>
+        <div id="divExposedSettingsList"></div>
+        <div class="popupOptionContainer">
+          <div class="popupOption" id="buttonExposedReset">Reset all</div>
+          <div class="popupOption" id="buttonExposedDone">Done</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="divPopupContainer"></div>
+  </body>
+</html>

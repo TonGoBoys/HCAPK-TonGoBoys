@@ -1,0 +1,67 @@
+/* Script editor — selectors specific to #scriptMenu and #mmScriptTable. Shared mm-* primitives live in _shared.css. */
+
+#mmScriptTable th:nth-child(1) {
+  width: 22%;
+}
+#mmScriptTable th:nth-child(2),
+#mmScriptTable th:nth-child(3),
+#mmScriptTable th:nth-child(4),
+#mmScriptTable th:nth-child(5),
+#mmScriptTable th:nth-child(6),
+#mmScriptTable th:nth-child(7) {
+  width: 6%;
+  text-align: center;
+}
+#mmScriptTable th:nth-child(8) {
+  width: 10%;
+}
+#mmScriptTable th:nth-child(9) {
+  width: 22%;
+}
+
+#mmScriptTable td:nth-child(2),
+#mmScriptTable td:nth-child(3),
+#mmScriptTable td:nth-child(4),
+#mmScriptTable td:nth-child(5),
+#mmScriptTable td:nth-child(6),
+#mmScriptTable td:nth-child(7) {
+  text-align: center;
+  color: #aaaacc;
+}
+
+#mmInputScriptName {
+  background: #1a1a28;
+  color: #dddddd;
+  border: 1px solid #333348;
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 15px;
+  font-weight: 600;
+  width: 240px;
+  flex-shrink: 0;
+}
+
+#mmInputScriptName:focus {
+  outline: none;
+  border-color: #6644aa;
+}
+
+/* Scrollbar — override global hidden rule within script menu */
+#scriptMenu ::-webkit-scrollbar {
+  width: 6px;
+  visibility: visible;
+}
+
+#scriptMenu ::-webkit-scrollbar-track {
+  background: #1a1a28;
+}
+
+#scriptMenu ::-webkit-scrollbar-thumb {
+  background: #3a3a5a;
+  border-radius: 3px;
+}
+
+/* Override game's global input[type=number] width constraint */
+#scriptMenu input[type="number"] {
+  width: 100%;
+}
